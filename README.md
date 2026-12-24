@@ -2,7 +2,9 @@
 
 **[▶ 在瀏覽器裡玩](https://ammosu.github.io/opus56-substitute-santa/)**（電腦、手機都可以，不用安裝）
 
-![標題畫面](docs/preview.jpg)
+**[▶ 看 52 秒玩法介紹影片](https://ammosu.github.io/opus56-substitute-santa/docs/how-to-play.mp4)**
+
+![標題畫面](docs/preview-santa.jpg)
 
 平安夜，聖誕老人彎腰搬最後一袋禮物，「喀」一聲閃到腰，伸手一扶，扶到了全鎮的總開關。今晚換你駕雪橇，把禮物投進煙囪，把 110 戶人家的燈一戶一戶點回來。
 
