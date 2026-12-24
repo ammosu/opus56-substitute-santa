@@ -1,0 +1,1 @@
+{ "name": "代班聖誕老人", "short_name": "代班聖誕老人", "lang": "zh-Hant-TW", "start_url": "./", "scope": "./", "display": "fullscreen", "background_color": "#060c20", "theme_color": "#060c20", "icons": [{ "src": "docs/icon-180.png", "sizes": "180x180", "type": "image/png" }, { "src": "docs/icon-512.png", "sizes": "512x512", "type": "image/png" }] }

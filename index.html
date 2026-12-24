@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8" />
+    <title>代班聖誕老人</title>
+    <meta name="claude:search" content="3D 聖誕節瀏覽器遊戲。聖誕老人閃到腰還拉掉全鎮總開關，玩家代班駕駛馴鹿雪橇低空飛過雪中的燈芯鎮，把禮物投進煙囪，每投中一戶就點亮窗戶、簷燈與街道。約五分鐘一局，有暴風雪、極光航道、行駛中的列車與午夜放星星的收尾；每一晚的規則、月色與起飛地點都不同，也有不限時的自由飛行。支援鍵盤、滑鼠、手把與觸控。A cosy Christmas Eve sleigh flying and present dropping game in a snowy night town, made with Three.js.">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23101c40'/%3E%3Cpath d='M9 28V14l7-7 7 7v14z' fill='%23ffc774'/%3E%3Cpath d='M16 14v14M9 21h14' stroke='%23101c40' stroke-width='2'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./css/font.css" />
+    <link rel="stylesheet" href="./css/style.css" />
+    <meta name="description" content="平安夜全鎮停電，聖誕老人閃到腰。今晚雪橇借你，把禮物投進煙囪，一戶一戶把燈點回來。" />
+    <meta name="theme-color" content="#060c20" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="代班聖誕老人" />
+    <link rel="apple-touch-icon" href="./docs/icon-180.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://ammosu.github.io/opus56-substitute-santa/" />
+    <meta property="og:title" content="代班聖誕老人" />
+    <meta property="og:description" content="平安夜全鎮停電，聖誕老人閃到腰。今晚雪橇借你，把禮物投進煙囪，一戶一戶把燈點回來。" />
+    <meta property="og:image" content="https://ammosu.github.io/opus56-substitute-santa/docs/preview.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body class="booting">
+    <canvas id="view" aria-label="燈芯鎮的雪夜"></canvas>
+
+    <div id="hud" hidden>
+      <div class="tally">
+        <p class="homes"><b id="h-lit">0</b><span>戶亮了</span></p>
+        <p class="score" id="h-score">0</p>
+      </div>
+      <div class="clock" id="h-clock">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <circle cx="24" cy="24" r="21" />
+          <path id="h-arc" d="" />
+          <line id="h-hour" x1="24" y1="24" x2="24" y2="14" />
+          <line id="h-min" x1="24" y1="24" x2="24" y2="8" />
+        </svg>
+        <p><b id="h-time">21:00</b><span id="h-act">入夜</span></p>
+      </div>
+      <div class="corner">
+        <button id="b-mute" class="icon" aria-label="靜音">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 9v6h4l5 4V5L8 9z" />
+            <path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" />
+            <path class="cross" d="M16 9l5 6M21 9l-5 6" />
+          </svg></button
+        ><button id="b-pause" class="icon" aria-label="暫停">
+          <svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" /></svg>
+        </button>
+      </div>
+      <div class="map">
+        <canvas id="h-map" width="300" height="300" aria-hidden="true"></canvas>
+        <p id="h-street"></p>
+      </div>
+      <div class="combo" id="h-combo" hidden>
+        <p><b id="h-times">×2</b></p>
+        <p class="run"><span id="h-run">3</span> 連擊</p>
+        <i><u id="h-combobar"></u></i>
+      </div>
+      <div class="gear">
+        <p class="sack" id="h-sack">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7C9 7 7 6 7 4.500S10 3 12 7c2-4 5-4 5-2.500S15 7 12 7"
+            /></svg
+          ><b id="h-gifts">24</b>
+        </p>
+        <p class="dust" id="h-dustbox">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3l2.200 6.300L21 11l-6.300 2.200L12 21l-2.200-7.300L3 11l6.800-1.700z" /></svg
+          ><i><u id="h-dust"></u></i>
+        </p>
+      </div>
+      <p class="power" id="h-power" hidden></p>
+      <div id="pops"></div>
+      <div class="pointer" id="h-wish" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l6 14-6-4-6 4z" /></svg><span></span>
+      </div>
+      <div class="banner" id="h-banner" aria-live="polite">
+        <h2></h2>
+        <p></p>
+      </div>
+      <p class="tip" id="h-tip" aria-live="polite"></p>
+      <div class="touch">
+        <div id="t-stick"><i></i></div>
+        <button id="t-boost" aria-label="衝刺">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 3l2.200 6.300L21 11l-6.300 2.200L12 21l-2.200-7.300L3 11l6.800-1.700z" /></svg
+          ><span>衝刺</span></button
+        ><button id="t-drop" aria-label="投禮物">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7C9 7 7 6 7 4.500S10 3 12 7c2-4 5-4 5-2.500S15 7 12 7"
+            /></svg
+          ><span>投禮物</span>
+        </button>
+      </div>
+    </div>
+
+    <main id="title" class="screen" hidden>
+      <h1><b><span>代</span><span>班</span></b><b><span>聖</span><span>誕</span><span>老</span><span>人</span></b></h1>
+      <p class="town">燈芯鎮的平安夜</p>
+      <div class="menu">
+        <p class="story">全鎮停電，聖誕老人又閃到腰。<br />雪橇今晚借你，把禮物投進煙囪，<br />一戶一戶把燈點回來。</p>
+        <button id="m-play" class="go">出發送禮</button>
+        <nav>
+          <button id="m-free">自由飛行</button><button id="m-story">開場故事</button><button id="m-stamps">集郵冊</button
+          ><button id="m-settings">設定</button><button id="m-full" class="full">全螢幕</button>
+        </nav>
+        <p class="record" id="m-record"></p>
+      </div>
+    </main>
+
+    <section id="prologue" class="screen" hidden>
+      <p id="q-line" aria-live="polite"></p>
+      <button id="q-skip">跳過</button>
+    </section>
+
+    <section id="pause" class="screen veil" hidden>
+      <div class="sheet">
+        <h2>雪橇停在半空</h2>
+        <p class="lead" id="p-twist"></p>
+        <button class="go" id="p-resume">繼續飛</button>
+        <nav class="stack">
+          <button id="p-restart">重新開始這一晚</button><button id="p-settings">設定</button><button id="p-full" class="full">全螢幕</button
+          ><button id="p-home">回到標題</button>
+        </nav>
+        <dl class="keys" id="p-keys"></dl>
+      </div>
+    </section>
+
+    <section id="results" class="screen" hidden>
+      <div class="tale">
+        <p class="when">平安夜，午夜十二點</p>
+        <h2 id="r-head"></h2>
+        <p class="big"><b id="r-score">0</b><span id="r-rank"></span></p>
+        <p class="next" id="r-next"></p>
+        <dl id="r-list"></dl>
+        <div id="r-stamps" class="stamps small"></div>
+        <p class="soon" id="r-soon"></p>
+        <button class="go" id="r-again">再飛一晚</button>
+        <nav><button id="r-free">在亮著的鎮上飛</button><button id="r-home">回到標題</button></nav>
+      </div>
+      <p class="thread">金線是你今晚飛過的路</p>
+    </section>
+
+    <section id="album" class="screen veil" hidden>
+      <div class="sheet wide">
+        <h2>集郵冊</h2>
+        <p class="lead" id="a-lead"></p>
+        <div class="stamps" id="a-stamps"></div>
+        <button class="back" data-back>關上</button>
+      </div>
+    </section>
+
+    <section id="settings" class="screen veil" hidden>
+      <div class="sheet">
+        <h2>設定</h2>
+        <div class="rows">
+          <label><span>音樂</span><input type="range" id="s-music" min="0" max="1" step="0.05" /></label>
+          <label><span>音效</span><input type="range" id="s-sound" min="0" max="1" step="0.05" /></label>
+          <fieldset id="s-quality"><legend>畫質</legend></fieldset>
+          <fieldset id="s-assist"><legend>投遞輔助</legend></fieldset>
+          <label class="check"><span>減少動態效果</span><input type="checkbox" id="s-calm" /></label>
+          <label class="check"><span>上下操作反轉</span><input type="checkbox" id="s-invert" /></label>
+        </div>
+        <button class="back" data-back>完成</button>
+      </div>
+    </section>
+
+    <div id="loading">
+      <div class="wicks" aria-hidden="true"></div>
+      <p id="l-text">鋪雪</p>
+    </div>
+    <div id="fault" hidden>
+      <h2>這台裝置畫不出燈芯鎮</h2>
+      <p>遊戲需要 WebGL 2。請更新瀏覽器，或在瀏覽器設定裡開啟硬體加速，再重新載入這一頁。</p>
+    </div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
